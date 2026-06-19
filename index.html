@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Test</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- mammoth.js — DOCX parsing (jsDelivr, ^1.7.0) -->
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.7.0/mammoth.browser.min.js"></script>
+
+  <!-- PDF.js — PDF parsing (Mozilla cdnjs, 3.x legacy UMD build for global pdfjsLib) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    // Configure PDF.js worker path
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ==================== UPLOAD SCREEN ==================== -->
+  <div id="upload-screen" class="screen active">
+    <div class="card upload-card">
+      <h1 class="app-title">📝 Quiz Test</h1>
+      <p class="app-subtitle">Word (.docx) və ya PDF faylı yükləyin</p>
+
+      <label class="upload-label" for="file-input">
+        <div class="upload-icon">📂</div>
+        <span class="upload-text">Faylı seçin və ya bura sürükləyin</span>
+        <span class="upload-hint">Dəstəklənən formatlar: .docx, .pdf</span>
+        <input type="file" id="file-input" accept=".docx,.pdf" />
+      </label>
+
+      <div id="upload-error" class="error-message hidden"></div>
+
+      <!-- Loading spinner -->
+      <div id="loading-spinner" class="spinner-container hidden">
+        <div class="spinner"></div>
+        <span>Fayl emal edilir...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUIZ SCREEN ==================== -->
+  <div id="quiz-screen" class="screen hidden">
+    <div class="card quiz-card">
+
+      <!-- Header row: original number + progress -->
+      <div class="quiz-header">
+        <span id="original-number" class="original-number">Original nömrə: —</span>
+        <span id="progress-indicator" class="progress-indicator">1 / 1</span>
+      </div>
+
+      <!-- Question text -->
+      <div id="question-text" class="question-text"></div>
+
+      <!-- Options -->
+      <div id="options-container" class="options-container"></div>
+
+      <!-- Feedback box -->
+      <div id="feedback-box" class="feedback-box hidden"></div>
+
+      <!-- Navigation -->
+      <div class="nav-buttons">
+        <button id="prev-btn" class="btn btn-outline" disabled>← Əvvəlki</button>
+        <button id="next-btn" class="btn btn-primary">Növbəti →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== RESULT SCREEN ==================== -->
+  <div id="result-screen" class="screen hidden">
+    <div class="card result-card">
+      <div class="result-icon">🏆</div>
+      <h2 class="result-title">Test Tamamlandı!</h2>
+      <div id="result-score" class="result-score"></div>
+      <div id="result-percentage" class="result-percentage"></div>
+      <button id="restart-btn" class="btn btn-primary btn-wide">🔄 Yenidən Başla</button>
+    </div>
+  </div>
+
+  <script src="quizEngine.js"></script>
+  <script src="fileParser.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
