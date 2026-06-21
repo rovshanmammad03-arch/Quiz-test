@@ -44,6 +44,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (restartBtn) {
     restartBtn.addEventListener("click", handleRestart);
   }
+
+  // Səhv sualları yenidən işlə düyməsi
+  const retryWrongBtn = document.getElementById("retry-wrong-btn");
+  if (retryWrongBtn) {
+    retryWrongBtn.addEventListener("click", handleRetryWrong);
+  }
 });
 
 // ----------------------------------------------------------------
@@ -155,4 +161,35 @@ function handleRestart() {
   // 5.6 — Vəziyyəti tam sıfırla
   quizState = null;
   renderUploadScreen();
+}
+
+// ----------------------------------------------------------------
+// handleRetryWrong — "Səhv sualları yenidən işlə"
+// Səhv cavablandırılmış sualları çıxarıb yeni quiz başladır
+// ----------------------------------------------------------------
+function handleRetryWrong() {
+  if (!quizState) return;
+
+  // Səhv cavablandırılmış sualları tap
+  const wrongQuestions = quizState.questions.filter((q) => {
+    if (!quizState.answers.has(q.id)) return false; // cavabsız
+    const selectedLetter = quizState.answers.get(q.id);
+    const correctOpt = q.options.find((o) => o.isCorrect);
+    if (!correctOpt) return false;
+    return selectedLetter !== correctOpt.letter; // yanlış cavab
+  });
+
+  if (wrongQuestions.length === 0) return;
+
+  // Sualları orijinal obyektlərin kopyası kimi götür
+  // yeni id-lər ver ki yeni state-də qarışmasın
+  const freshQuestions = wrongQuestions.map((q, idx) => ({
+    ...q,
+    id: idx,
+  }));
+
+  // Qarışdır və yeni quiz başlat
+  const shuffled = shuffleQuestions(freshQuestions);
+  quizState = initState(shuffled);
+  renderCurrentQuestion();
 }

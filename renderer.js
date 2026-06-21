@@ -68,8 +68,17 @@ function renderQuestion(question, state) {
   const total = state.questions.length;
   const current = state.currentIndex + 1;
 
-  // Original nömrə
-  $("original-number").textContent = "Original nömrə: " + question.originalIndex;
+  const alreadyAnswered = state.answers.has(question.id);
+  const selectedLetter = alreadyAnswered ? state.answers.get(question.id) : null;
+
+  // Original nömrə — blur ilə gizlənir, cavabdan sonra revealed olur
+  const origNumEl = $("original-number");
+  origNumEl.textContent = "Original nömrə: " + question.originalIndex;
+  if (alreadyAnswered) {
+    origNumEl.classList.add("revealed");
+  } else {
+    origNumEl.classList.remove("revealed");
+  }
 
   // İrəliləyiş göstəricisi
   $("progress-indicator").textContent = current + " / " + total;
@@ -82,9 +91,6 @@ function renderQuestion(question, state) {
   // Variantlar
   const container = $("options-container");
   container.innerHTML = "";
-
-  const alreadyAnswered = state.answers.has(question.id);
-  const selectedLetter = alreadyAnswered ? state.answers.get(question.id) : null;
 
   for (const opt of question.options) {
     const btn = document.createElement("button");
@@ -179,6 +185,10 @@ function renderFeedback(question, answerResult) {
   // Feedback qutusu
   const feedbackBox = $("feedback-box");
   _renderFeedbackInline(question, answerResult, feedbackBox);
+
+  // Cavab verildikdən sonra orijinal nömrəni aydınlaşdır
+  const origNumEl = $("original-number");
+  if (origNumEl) origNumEl.classList.add("revealed");
 }
 
 // ----------------------------------------------------------------
@@ -216,6 +226,18 @@ function renderResultScreen(result) {
     "Düzgün: " + result.correct + " / " + result.total;
 
   $("result-percentage").textContent = result.percentage + "%";
+
+  // Səhv sual varsa "Yenidən işlə" düyməsini göstər
+  const retryBtn = $("retry-wrong-btn");
+  const wrongCount = result.total - result.correct;
+  if (retryBtn) {
+    if (wrongCount > 0) {
+      retryBtn.textContent = "❌ Səhv sualları yenidən işlə (" + wrongCount + ")";
+      retryBtn.classList.remove("hidden");
+    } else {
+      retryBtn.classList.add("hidden");
+    }
+  }
 }
 
 // ----------------------------------------------------------------
